@@ -33,7 +33,12 @@ suitability assessment.
 1. Climate database cleaning
 2. Histoplasmosis database cleaning
 3. Feature engineering
-4. Database inlysis
+4. Database integration
+5. Exploratory data analysis
+6. Statistical modeling
+7. Advanced regression
+8. Temporal analysis
+9. Spatial analysis
 10. Temporal sensitivity analysis
 11. Machine learning preparation
 12. Machine learning training
