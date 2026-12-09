@@ -9,6 +9,31 @@ download.file(
   destfile = "data/county-to-climdivs.txt"
 )
 
+noaa_lookup <- read_table(
+  "GitHub/data/county-to-climdivs.txt",
+  skip = 2,
+  col_types = cols(.default = col_character())
+)
+
+noaa_lookup <- noaa_lookup %>%
+  filter(
+    str_detect(POSTAL_FIPS_ID, "^[0-9]{5}$"),
+    str_detect(NCDC_FIPS_ID, "^[0-9]{5}$")
+  )
+
+noaa_lookup <- noaa_lookup %>%
+  rename(
+    fips = POSTAL_FIPS_ID,
+    county_code = NCDC_FIPS_ID,
+    climate_division = CLIMDIV_ID
+  )
+
+noaa_lookup <- noaa_lookup %>%
+  filter(
+    str_detect(POSTAL_FIPS_ID, "^[0-9]{5}$"),
+    str_detect(NCDC_FIPS_ID, "^[0-9]{5}$")
+  )
+
 noaa_lookup <- noaa_lookup %>%
   filter(!is.na(POSTAL_FIPS_ID)) %>%
   rename(fips = POSTAL_FIPS_ID,
