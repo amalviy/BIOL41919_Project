@@ -55,9 +55,9 @@ This project investigates climatic associations with the geographic
 distribution of histoplasmosis incidence rather than establishing
 causal relationships.
 
-## Reproduction candidate for commit aa44520
+## For Reproduction:
 
-This copy includes the original four input files. The amended scripts have been reviewed statically and still require an R run. Use a fresh extraction for each attempt. Run from the directory containing run_all.R. In R, install the dependencies once.
+This repository includes the original four input files. Use a fresh extraction for each attempt. Run from the directory containing run_all.R. In R, install the dependencies once.
 
 ```r
 install.packages(c("tidyverse","lubridate","tigris","sf","ggplot2","modelr","broom","glm2","car","spdep","spatialreg","patchwork","tidymodels","ranger","rpart","dplyr","yardstick"))
