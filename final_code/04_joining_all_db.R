@@ -1,20 +1,13 @@
 # Objects already loaded in the environment from previous code
 # Originally the same file as 1-3, separated for book keeping purposes
 
-download.file(
-  url = paste0(
-    "https://www.ncei.noaa.gov/monitoring-content/",
-    "data/us/climdiv/monthly/current/county-to-climdivs.txt"
-  ),
-  destfile = "data/county-to-climdivs.txt"
-)
-
+lookup_lines <- readLines("data/county-to-climdivs.txt", warn = FALSE)[-c(1,2)]
 noaa_lookup <- read_table(
-  "GitHub/data/county-to-climdivs.txt",
-  skip = 2,
+  I(paste(lookup_lines[nzchar(trimws(lookup_lines))], collapse = "\n")),
   col_types = cols(.default = col_character())
 )
 
+stopifnot(nrow(noaa_lookup) == 3107, nrow(readr::problems(noaa_lookup)) == 0)
 noaa_lookup <- noaa_lookup %>%
   filter(
     str_detect(POSTAL_FIPS_ID, "^[0-9]{5}$"),
@@ -27,18 +20,6 @@ noaa_lookup <- noaa_lookup %>%
     county_code = NCDC_FIPS_ID,
     climate_division = CLIMDIV_ID
   )
-
-noaa_lookup <- noaa_lookup %>%
-  filter(
-    str_detect(POSTAL_FIPS_ID, "^[0-9]{5}$"),
-    str_detect(NCDC_FIPS_ID, "^[0-9]{5}$")
-  )
-
-noaa_lookup <- noaa_lookup %>%
-  filter(!is.na(POSTAL_FIPS_ID)) %>%
-  rename(fips = POSTAL_FIPS_ID,
-         county_code = NCDC_FIPS_ID,
-         climate_division = CLIMDIV_ID)
 
 climate_fips <- climate_county %>%
   left_join(noaa_lookup %>%
@@ -57,7 +38,7 @@ climate_fips %>%
 climate_fips %>%
   filter(is.na(fips)) %>%
   select(county_code) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 additional_lookup <- climate_fips %>%
   filter(is.na(fips)) %>%
@@ -104,14 +85,14 @@ census_fips <- county_shapes %>%
 climate_fips %>%
   anti_join(census_fips, by = "fips") %>%
   select(county_code, fips) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 additional_lookup %>%
   left_join(county_shapes %>%
               st_drop_geometry() %>%
               dplyr::select(fips = GEOID, county = NAME),
             by = "fips") %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 climate_fips <- climate_fips %>%
   semi_join(census_fips, by = "fips")
@@ -151,13 +132,13 @@ histo_clean %>%
   semi_join(ambiguous_counties, by = c("state_key", "county_key")) %>%
   dplyr::select(state, county, incidence) %>%
   arrange(state, county) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 county_lookup %>%
   semi_join(ambiguous_counties, by = c("state_key", "county_key")) %>%
   dplyr::select(state, county, fips) %>%
   arrange(state, county) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 county_lookup_unique <- county_lookup %>%
   anti_join(ambiguous_counties, by = c("state_key", "county_key"))
@@ -182,7 +163,7 @@ histo_fips %>%
   filter(is.na(fips)) %>%
   dplyr::select(state, county, incidence) %>%
   arrange(state, county) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 manual_corrections <- tribble(
   ~ state,
@@ -250,7 +231,7 @@ manual_corrections %>%
       dplyr::select(fips, census_state = state, census_county = county),
     by = c("corrected_fips" = "fips")
   ) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 histo_fips <- histo_fips %>%
   left_join(manual_corrections,
@@ -279,12 +260,12 @@ histo_fips %>%
 histo_fips %>%
   anti_join(climate_fips, by = "fips") %>%
   dplyr::select(state, county, fips, incidence) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 climate_fips %>%
   anti_join(histo_fips, by = "fips") %>%
   dplyr::select(county_code, fips) %>%
-  print(n = Inf)
+  tibble::as_tibble() %>% print(n = Inf)
 
 histo_fips %>%
   semi_join(climate_fips, by = "fips") %>%

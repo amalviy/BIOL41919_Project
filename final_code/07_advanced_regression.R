@@ -188,7 +188,7 @@ summary(gamma_mod4)
 
 sensitivity_comparison
 
-install.packages("glm2")
+
 library(glm2)
 
 gamma_mod2_stable <- glm2::glm2(

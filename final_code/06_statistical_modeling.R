@@ -204,9 +204,6 @@ anova(log_mod1, log_mod2)
 anova(log_mod2, log_mod3)
 anova(log_mod3, log_mod4)
 
-par(mfrow = c(2, 2))
-plot(log_mod4)
-par(mfrow = c(1, 1))
 png(
   "figures/log_mod4_diagnostics.png",
   width = 2400,
@@ -219,7 +216,6 @@ par(mfrow = c(2, 2))
 plot(log_mod4)
 dev.off()
 
-par(mfrow = c(1, 1))
 
 temp_peak <- mean(final_data$recent_temp) -
   coef(mod2)["temp_c"] /

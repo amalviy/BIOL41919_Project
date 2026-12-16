@@ -5,25 +5,6 @@ dir.create("data", showWarnings = FALSE)
 
 options(timeout = 1800)
 
-base_url <- paste0(
-  "https://www.ncei.noaa.gov/",
-  "monitoring-content/data/us/climdiv/monthly/current/"
-)
-
-download.file(
-  url = paste0(base_url, "climdiv-tmpccy-v1.0.0-20261105"),
-  destfile = "data/temperature_raw.txt",
-  mode = "wb",
-  method = "libcurl"
-)
-
-download.file(
-  url = paste0(base_url, "climdiv-pcpncy-v1.0.0-20261105"),
-  destfile = "data/precipitation_raw.txt",
-  mode = "wb",
-  method = "libcurl"
-)
-
 temp_raw <- readLines("data/temperature_raw.txt")
 precip_raw <- readLines("data/precipitation_raw.txt")
 

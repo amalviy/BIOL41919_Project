@@ -53,7 +53,7 @@ print(ml_test_evaluation_plan)
 write_csv(ml_test_evaluation_plan,
           "results/ml_test_evaluation_plan.csv")
 
-ml_test_metrics <- metric_set(rmse, mae, rsq_trad)
+ml_test_metrics <- yardstick::metric_set(yardstick::rmse, yardstick::mae, yardstick::rsq_trad)
 
 ml_data <- readRDS("processed_data/ml_data.rds")
 
@@ -70,6 +70,12 @@ ml_feature_sets <- readRDS("results/ml_feature_sets.rds")
 ml_partition_lookup <- read_csv("results/ml_partition_lookup.csv",
                                 col_types = cols(fips = col_character()))
 
+# Reconstructed partition diagnostics
+ml_test_partition_check <- tibble(
+  train_n = nrow(ml_train), test_n = nrow(ml_test),
+  shared_states = length(base::intersect(ml_train$state, ml_test$state)),
+  shared_fips = length(base::intersect(ml_train$fips, ml_test$fips)))
+stopifnot(ml_test_partition_check$shared_states == 0, ml_test_partition_check$shared_fips == 0)
 map_int(ml_feature_sets, length)
 
 all_ml_predictors <- unique(unlist(ml_feature_sets, use.names = FALSE))
@@ -1433,3 +1439,6 @@ ggsave(
   bg = "white"
   
 )
+
+readr::write_csv(ml_rf_permutation_importance, "results/ml_rf_permutation_importance.csv")
+readr::write_csv(ml_rf_native_importance, "results/ml_rf_native_importance.csv")

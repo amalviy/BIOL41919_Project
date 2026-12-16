@@ -28,6 +28,12 @@ bio_suitability_variables <- c(
   "favorable_precip_change"
 )
 
+# Reconstructed input diagnostics
+bio_variable_check <- tibble(Predictor = bio_suitability_variables,
+                             Present = Predictor %in% names(bio_spatial_data))
+stopifnot(all(bio_variable_check$Present))
+bio_missing_check <- tibble(Predictor = bio_suitability_variables,
+  Missing = map_int(Predictor, function(x) sum(is.na(bio_spatial_data[[x]]))))
 bio_predictor_summary <- bio_spatial_data %>%
   dplyr::select(all_of(bio_suitability_variables)) %>%
   pivot_longer(everything(), names_to = "Predictor", values_to = "Value") %>%
@@ -1035,7 +1041,7 @@ saveRDS(
   "results/bio_conventional_history_formula.rds"
 )
 
-save.image("results/section12_workspace.RData")
+
 
 bio_primary_hypothesis_tests <-
   bio_primary_hypothesis_tests %>%

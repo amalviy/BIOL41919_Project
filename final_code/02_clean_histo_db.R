@@ -1,4 +1,4 @@
-histo <- read_csv("histoplasmosis.csv")
+histo <- read_csv("data/histoplasmosis.csv")
 
 histo_clean <- histo %>%
   rename(state = `US State`,

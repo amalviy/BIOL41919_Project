@@ -486,6 +486,21 @@ write_csv(
 
 base_model <- spatial_antecedent_models[["SA0"]]
 
+spatial_antecedent_joint_tests <- imap_dfr(
+  spatial_antecedent_models[names(spatial_antecedent_models) != "SA0"],
+  function(model, model_name) {
+    ll_base <- logLik(base_model)
+    ll_full <- logLik(model)
+    LR <- 2 * (as.numeric(ll_full) - as.numeric(ll_base))
+    df <- attr(ll_full, "df") - attr(ll_base, "df")
+    tibble(Model = model_name, LR_statistic = LR, DF = df,
+           P_value = pchisq(LR, df = df, lower.tail = FALSE),
+           AIC_improvement = AIC(base_model) - AIC(model),
+           BIC_improvement = BIC(base_model) - BIC(model))
+  }) %>%
+  mutate(Adjusted_P = p.adjust(P_value, method = "BH"),
+         Significant = Adjusted_P < 0.05) %>% arrange(Adjusted_P)
+
 write_csv(spatial_antecedent_joint_tests,
           "results/spatial_antecedent_joint_tests.csv")
 

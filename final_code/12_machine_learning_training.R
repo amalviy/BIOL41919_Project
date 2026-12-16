@@ -4,6 +4,12 @@ library(tidymodels)
 set.seed(123)
 
 tidymodels_prefer()
+ml_metrics <- yardstick::metric_set(yardstick::rmse, yardstick::mae, yardstick::rsq_trad)
+linear_spec <- linear_reg() %>% set_engine("lm") %>% set_mode("regression")
+tree_spec <- decision_tree(cost_complexity = tune(), tree_depth = tune(), min_n = tune()) %>%
+  set_engine("rpart") %>% set_mode("regression")
+rf_spec <- rand_forest(mtry = tune(), trees = 1000, min_n = tune()) %>%
+  set_engine("ranger", importance = "none", num.threads = 2) %>% set_mode("regression")
 
 ml_train <- readRDS("processed_data/ml_train.rds")
 
@@ -814,7 +820,7 @@ write_csv(ml_rf_cv_predictions, "results/ml_rf_cv_predictions.csv")
 write_csv(ml_rf_notes %>% dplyr::select(-any_of("trace")),
           "results/ml_rf_notes.csv")
 
-save.image("results/script9_tuning_workspace.RData")
+
 
 ml_all_cv_summary <- bind_rows(ml_initial_comparison, ml_tree_cv_summary, ml_rf_cv_summary)
 

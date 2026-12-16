@@ -44,7 +44,7 @@ unmatched_spatial <- spatial_data %>%
   dplyr::select(fips, state, county)
 
 unmatched_spatial %>%
-  print(n = Inf)
+  print()
 
 nrow(unmatched_spatial)
 spatial_matching_summary <- tibble(
@@ -82,7 +82,7 @@ histo_sf %>%
     missing_predictions = sum(is.na(predicted_two_part)),
     missing_residuals = sum(is.na(residual_two_part))
   ) %>%
-  print(width = Inf)
+  print()
 
 geometry_summary <- tibble(
   Total_geometries = nrow(histo_sf),
@@ -139,7 +139,7 @@ neighbor_summary <- histo_conus %>%
   )
 
 neighbor_summary %>%
-  print(width = Inf)
+  print()
 
 table(histo_conus$n_neighbors)
 
@@ -149,7 +149,7 @@ isolated_counties <- histo_conus %>%
   dplyr::select(fips, state, county, incidence, n_neighbors)
 
 isolated_counties %>%
-  print(n = Inf)
+  print()
 
 queen_components <- n.comp.nb(queen_nb)
 
@@ -265,11 +265,11 @@ ggsave(
 
 neighbor_summary %>%
   as_tibble() %>%
-  print(width = Inf)
+  print()
 
 isolated_counties %>%
   as_tibble() %>%
-  print(n = Inf)
+  print()
 
 sort(unique(histo_conus$state))
 
@@ -378,7 +378,7 @@ moran_summary <- map_dfr(spatial_variables, function(variable) {
   arrange(desc(Moran_I))
 
 moran_summary %>%
-  print(n = Inf, width = Inf)
+  print()
 
 write_csv(moran_summary, "results/global_moran_summary.csv")
 
@@ -824,7 +824,7 @@ saveRDS(queen_nb_final, "results/queen_neighbors.rds")
 
 saveRDS(queen_weights, "results/queen_weights.rds")
 
-install.packages("spatialreg")
+
 library(tidyverse)
 library(sf)
 library(spdep)
@@ -990,7 +990,7 @@ spatial_model_comparison <-
   left_join(spatial_residual_comparison, by = "Model")
 
 spatial_model_comparison %>%
-  print(width = Inf)
+  print()
 
 p_spatial_residual_moran <-
   spatial_residual_comparison %>%
@@ -1080,7 +1080,7 @@ coefficient_comparison <- bind_rows(
   mutate(Lower_CI = Estimate - 1.96 * SE, Upper_CI = Estimate + 1.96 * SE)
 
 coefficient_comparison %>%
-  print(n = Inf)
+  print()
 
 coefficient_comparison_wide <-
   coefficient_comparison %>%
@@ -1089,7 +1089,7 @@ coefficient_comparison_wide <-
               values_from = c(Estimate, SE, P_value))
 
 coefficient_comparison_wide %>%
-  print(n = Inf, width = Inf)
+  print()
 
 write_csv(spatial_model_comparison,
           "results/spatial_model_comparison.csv")
@@ -1191,7 +1191,7 @@ sem_joint_tests <- imap_dfr(sem_reduced_models, function(model, predictor) {
   arrange(P_value)
 
 sem_joint_tests %>%
-  print(n = Inf, width = Inf)
+  print()
 
 
 p_sem_joint <- sem_joint_tests %>%
@@ -1262,7 +1262,7 @@ local_neighbor_correlations
 
 p_local_neighbor <- local_neighbor_correlations %>%
   mutate(
-    Predictor = recode(
+    Predictor = dplyr::recode(
       Predictor,
       temp_c = "Contemporary temperature",
       precip_c = "Contemporary precipitation",
@@ -1341,10 +1341,10 @@ vif_ols <- calculate_vif(spatial_design)
 vif_sdem <- calculate_vif(sdem_design)
 
 vif_ols %>%
-  print(n = Inf)
+  print()
 
 vif_sdem %>%
-  print(n = Inf)
+  print()
 
 
 vif_comparison <- bind_rows(vif_ols %>%
@@ -1454,7 +1454,7 @@ centered_design <- centered_design[, colnames(centered_design) != "(Intercept)",
 vif_centered <- calculate_vif(centered_design)
 
 vif_centered %>%
-  print(n = Inf)
+  print()
 
 spatial_sem_centered <- spatialreg::errorsarlm(
   spatial_formula_centered,
@@ -1696,7 +1696,7 @@ spatial_reg_data %>%
     log1p_difference = max(abs(log_incidence - log1p(incidence)))
   ) %>%
   as_tibble() %>%
-  print(width = Inf)
+  print()
 
 isSymmetric(sem_vcov)
 

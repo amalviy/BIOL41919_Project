@@ -54,3 +54,20 @@ All analyses were conducted using R and RStudio.
 This project investigates climatic associations with the geographic
 distribution of histoplasmosis incidence rather than establishing
 causal relationships.
+
+## Reproduction candidate for commit aa44520
+
+This copy includes the original four input files. The amended scripts have been reviewed statically and still require an R run. Use a fresh extraction for each attempt. Run from the directory containing run_all.R. In R, install the dependencies once.
+
+```r
+install.packages(c("tidyverse","lubridate","tigris","sf","ggplot2","modelr","broom","glm2","car","spdep","spatialreg","patchwork","tidymodels","ranger","rpart","dplyr","yardstick"))
+```
+
+With Rscript on your path, use a terminal.
+
+```sh
+Rscript --vanilla run_all.R > run.log 2>&1
+```
+
+The runner parses the scripts and executes them in one session because some stages use objects from earlier stages. Use dplyr 1.1 or newer. 
+Census shapes require internet or a populated tigris cache. Spatial permutations and forest tuning can take substantial time. Check run.log for the first failing script. Inspect results/paper_checks.csv for selected matches at the precision printed in .html report. The file is incremental. A complete run has 52 checks. Session information is saved after each successful stage.

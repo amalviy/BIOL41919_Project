@@ -633,7 +633,7 @@ antecedent_effects %>%
     p.value
   ) %>%
   print(n = Inf)
-install.packages("car")
+
 library(car)
 antecedent_vif <- imap_dfr(antecedent_models, function(model, model_name) {
   bind_rows(
@@ -688,7 +688,7 @@ ggsave(
 )
 p_antecedent_effects <- antecedent_effects %>%
   mutate(
-    Predictor = recode(
+    Predictor = dplyr::recode(
       term,
       antecedent_temp = "Temperature (0.1°C)",
       antecedent_precip = "Precipitation (100 mm)"
@@ -740,5 +740,5 @@ write_csv(antecedent_effects, "results/antecedent_effect_sizes.csv")
 write_csv(antecedent_vif, "results/antecedent_vif.csv")
 write_csv(temporal_data, "processed_data/temporal_analysis_data.csv")
 
-install.packages("styler")
-styler::style_file("08_temporal_Analysis_new.R")
+
+
